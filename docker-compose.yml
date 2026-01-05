@@ -1,0 +1,51 @@
+services:
+  # 1. Ultrasonic Sensor Service
+  ultrasonic:
+    image: picarx-gateway
+    container_name: ultrasonic_driver
+    privileged: true
+    volumes:
+      - .:/app
+      - /dev/i2c-1:/dev/i2c-1
+    working_dir: /app
+    command: python3 ultrasonic_node.py
+    restart: always
+
+  # 2. IMU Sensor Service (BNO085)
+  imu:
+    image: picarx-gateway
+    container_name: imu_driver
+    privileged: true
+    volumes:
+      - .:/app
+      - /dev/i2c-1:/dev/i2c-1
+    working_dir: /app
+    command: python3 imu_node.py
+    restart: always
+
+  # 3. Data Recorder Service
+  recorder:
+    image: picarx-gateway
+    container_name: data_recorder
+    volumes:
+      - .:/app
+    working_dir: /app
+    # Records both sensors simultaneously
+    command: >
+      bash -c "ros2 bag record /robot/ultrasonic/distance /robot/imu -o /app/bags/record_$(date +%Y%m%d_%H%M%S)"
+    profiles:
+      - tools
+
+  # 4. S3 Cloud Sync Service
+  sync:
+    image: picarx-gateway
+    container_name: s3_syncer
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    working_dir: /app
+    command: >
+      bash -c "pip install boto3 python-dotenv && python3 upload_to_s3.py"
+    profiles:
+      - tools

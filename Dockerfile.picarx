@@ -1,0 +1,23 @@
+FROM ros:humble-ros-base
+
+# 1. 安装系统依赖
+RUN apt-get update && apt-get install -y \
+    python3-pip \
+    python3-gpiozero \
+    python3-lgpio \
+    libportaudio2 \
+    portaudio19-dev \
+    python3-all-dev \
+    i2c-tools \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. 升级 pip 并安装核心依赖（加入 BNO085 驱动）
+RUN pip3 install --upgrade pip && \
+    pip3 install --no-cache-dir smbus2 pyaudio boto3 python-dotenv \
+    adafruit-circuitpython-bno08x adafruit-blinka && \
+    pip3 install --no-cache-dir git+https://github.com/sunfounder/robot-hat.git && \
+    pip3 install --no-cache-dir git+https://github.com/sunfounder/vilib.git && \
+    pip3 install --no-cache-dir git+https://github.com/sunfounder/picar-x.git
+
+WORKDIR /app

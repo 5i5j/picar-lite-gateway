@@ -1,0 +1,25 @@
+cat <<EOF > .gitignore
+# Credentials & Secrets
+.env
+
+# Python specific
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# ROS 2 & Data Bags
+bags/
+*.db3
+*.db3-shm
+*.db3-wal
+*.mcap
+*.yaml
+
+# Logs
+logs/
+*.log
+
+# System files
+.DS_Store
+EOF
